@@ -5,21 +5,27 @@
 let isPrettyMode = true;
 let knownFields = new Set();
 let selectedFields = new Set(['@timestamp', 'log.level', 'message', 'level', 'msg', 'timestamp', 'time']);
+let selectedLevels = new Set(['info', 'warn', 'error', 'debug', 'fatal', 'trace', 'default']);
+const STANDARD_LEVELS = ['info', 'warn', 'error', 'debug', 'fatal', 'trace', 'default'];
 
 // Load preferences
-chrome.storage.local.get(['isPrettyMode', 'selectedFields'], (result) => {
+chrome.storage.local.get(['isPrettyMode', 'selectedFields', 'selectedLevels'], (result) => {
     if (result.isPrettyMode !== undefined) {
         isPrettyMode = result.isPrettyMode;
     }
     if (result.selectedFields !== undefined) {
         selectedFields = new Set(result.selectedFields);
     }
+    if (result.selectedLevels !== undefined) {
+        selectedLevels = new Set(result.selectedLevels);
+    }
 });
 
 function savePreferences() {
     chrome.storage.local.set({
         isPrettyMode: isPrettyMode,
-        selectedFields: Array.from(selectedFields)
+        selectedFields: Array.from(selectedFields),
+        selectedLevels: Array.from(selectedLevels)
     });
 }
 
@@ -43,12 +49,25 @@ function initControls(viewerContainer) {
     };
 
     const label = document.createElement('span');
-    label.innerText = "Visible Fields: ";
+    label.innerText = "Fields: ";
 
     const fieldsContainer = document.createElement('div');
     fieldsContainer.id = 'alf-fields-container';
+    
+    const levelsLabel = document.createElement('span');
+    levelsLabel.innerText = "Levels: ";
+    levelsLabel.style.marginLeft = "15px";
+
+    const levelsContainer = document.createElement('div');
+    levelsContainer.id = 'alf-levels-container';
+    levelsContainer.style.display = 'flex';
+    levelsContainer.style.flexWrap = 'wrap';
+    levelsContainer.style.gap = '10px';
+    levelsContainer.style.alignItems = 'center';
 
     topRow.appendChild(toggleBtn);
+    topRow.appendChild(levelsLabel);
+    topRow.appendChild(levelsContainer);
     topRow.appendChild(label);
     topRow.appendChild(fieldsContainer);
     controls.appendChild(topRow);
@@ -56,6 +75,7 @@ function initControls(viewerContainer) {
     viewerContainer.insertBefore(controls, viewerContainer.firstChild);
     
     renderFieldCheckboxes();
+    renderLevelCheckboxes();
 }
 
 function updateFieldCheckboxes() {
@@ -101,6 +121,56 @@ function renderFieldCheckboxes() {
         label.appendChild(document.createTextNode(field));
         container.appendChild(label);
     });
+}
+
+function renderLevelCheckboxes() {
+    const container = document.getElementById('alf-levels-container');
+    if (!container) return;
+    container.innerHTML = '';
+    
+    STANDARD_LEVELS.forEach(level => {
+        const label = document.createElement('label');
+        label.className = 'alf-field-checkbox';
+
+        const cb = document.createElement('input');
+        cb.type = 'checkbox';
+        cb.checked = selectedLevels.has(level);
+        cb.onchange = (e) => {
+            if (e.target.checked) selectedLevels.add(level);
+            else selectedLevels.delete(level);
+            savePreferences();
+            applyLevelFilters();
+        };
+
+        label.appendChild(cb);
+        label.appendChild(document.createTextNode(level.toUpperCase()));
+        container.appendChild(label);
+    });
+}
+
+function applyLevelFilters() {
+    document.querySelectorAll('.noscroll').forEach(row => {
+        const lvl = row.dataset.alfLevel;
+        if (lvl) {
+            if (selectedLevels.has(lvl)) {
+                row.classList.remove('alf-hidden-level');
+            } else {
+                row.classList.add('alf-hidden-level');
+            }
+        }
+    });
+}
+
+function normalizeLevel(level) {
+    if (!level) return 'default';
+    const l = level.toLowerCase();
+    if (l.includes('info')) return 'info';
+    if (l.includes('warn')) return 'warn';
+    if (l.includes('err')) return 'error';
+    if (l.includes('fail') || l.includes('fatal')) return 'fatal';
+    if (l.includes('debug')) return 'debug';
+    if (l.includes('trace')) return 'trace';
+    return 'default';
 }
 
 function getLevelClass(level) {
@@ -186,42 +256,51 @@ function processLogLine(rowDiv) {
     if (!codeSpan) return;
 
     const rawText = codeSpan.innerText;
+    let normalizedLevel = 'default';
     
-    // Quick check if it might be JSON to avoid throwing exceptions on normal strings
-    if (!rawText.trim().startsWith('{')) return;
+    if (rawText.trim().startsWith('{')) {
+        try {
+            const parsed = JSON.parse(rawText);
+            
+            // It's valid JSON. Keep track of fields
+            let newFieldsFound = false;
+            Object.keys(parsed).forEach(k => {
+                if (!knownFields.has(k)) {
+                    knownFields.add(k);
+                    newFieldsFound = true;
+                }
+            });
 
-    try {
-        const parsed = JSON.parse(rawText);
-        
-        // It's valid JSON. Keep track of fields
-        let newFieldsFound = false;
-        Object.keys(parsed).forEach(k => {
-            if (!knownFields.has(k)) {
-                knownFields.add(k);
-                newFieldsFound = true;
+            if (newFieldsFound) {
+                updateFieldCheckboxes();
             }
-        });
 
-        if (newFieldsFound) {
-            updateFieldCheckboxes();
+            let rawLevel = parsed['log.level'] || parsed['level'];
+            normalizedLevel = normalizeLevel(rawLevel);
+
+            // Build formatted div
+            const formattedDiv = createFormattedLog(parsed);
+            
+            // Add classes for toggling
+            codeSpan.classList.add('alf-raw-span');
+            
+            rowDiv.appendChild(formattedDiv);
+
+            if (isPrettyMode) {
+                codeSpan.classList.add('alf-hidden');
+            } else {
+                formattedDiv.classList.add('alf-hidden');
+            }
+
+        } catch (e) {
+            // Not valid JSON, leave it as is
         }
-
-        // Build formatted div
-        const formattedDiv = createFormattedLog(parsed);
-        
-        // Add classes for toggling
-        codeSpan.classList.add('alf-raw-span');
-        
-        rowDiv.appendChild(formattedDiv);
-
-        if (isPrettyMode) {
-            codeSpan.classList.add('alf-hidden');
-        } else {
-            formattedDiv.classList.add('alf-hidden');
-        }
-
-    } catch (e) {
-        // Not valid JSON, leave it as is
+    }
+    
+    // Apply level filter to the row
+    rowDiv.dataset.alfLevel = normalizedLevel;
+    if (!selectedLevels.has(normalizedLevel)) {
+        rowDiv.classList.add('alf-hidden-level');
     }
 }
 

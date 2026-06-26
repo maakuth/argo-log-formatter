@@ -164,3 +164,7 @@
 .alf-hidden {
   display: none !important;
 }
+
+.alf-hidden-level {
+  display: none !important;
+}
