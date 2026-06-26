@@ -171,7 +171,7 @@ function createFormattedLog(parsedObj) {
 
         details.appendChild(summary);
         details.appendChild(pre);
-        container.appendChild(details);
+        mainLine.appendChild(details);
     }
 
     return container;
