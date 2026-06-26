@@ -55,14 +55,15 @@
 .alf-formatted-log {
   display: flex;
   flex-direction: column;
-  padding: 4px 8px;
+  padding: 1px 4px;
   font-family: Consolas, Courier, monospace;
   font-size: 13px;
-  border-bottom: 1px solid rgba(255,255,255,0.05);
+  color: #000;
+  border-bottom: 1px solid rgba(0,0,0,0.05);
 }
 
 .alf-formatted-log:hover {
-  background-color: rgba(255,255,255,0.05);
+  background-color: rgba(0,0,0,0.03);
 }
 
 .alf-main-line {
@@ -75,7 +76,7 @@
 
 /* Specific Field Styles */
 .alf-field-timestamp {
-  color: #888;
+  color: #8fa4b1;
   white-space: nowrap;
 }
 
@@ -95,12 +96,12 @@
 .alf-level-default { background: #333; color: #fff; }
 
 .alf-field-message {
-  color: #e0e0e0;
+  color: #000;
   flex-grow: 1;
 }
 
 .alf-field-generic {
-  color: #a0a0a0;
+  color: #333;
 }
 
 .alf-field-generic-key {
@@ -126,10 +127,11 @@
 
 .alf-metadata-content {
   padding: 8px;
-  background: rgba(0,0,0,0.2);
+  background: #fff;
+  border: 1px solid #ccd6dd;
   border-radius: 4px;
   margin-top: 4px;
-  color: #ccc;
+  color: #000;
   white-space: pre-wrap;
 }
 
