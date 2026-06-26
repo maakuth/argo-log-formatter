@@ -1,0 +1,20 @@
+{
+  "manifest_version": 3,
+  "name": "ArgoCD JSON Log Formatter",
+  "version": "1.0",
+  "description": "Parses raw JSON logs in ArgoCD pod viewers and formats them nicely with field filtering.",
+  "permissions": [
+    "storage"
+  ],
+  "content_scripts": [
+    {
+      "matches": ["<all_urls>"],
+      "css": ["styles.css"],
+      "js": ["content.js"],
+      "run_at": "document_end"
+    }
+  ],
+  "host_permissions": [
+    "<all_urls>"
+  ]
+}

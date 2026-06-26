@@ -1,0 +1,139 @@
+/* Argo Log Formatter - Styles */
+
+/* Control Bar */
+#argo-log-formatter-controls {
+  padding: 10px;
+  background: #1e1e1e;
+  border-bottom: 1px solid #333;
+  color: #fff;
+  font-family: monospace;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  position: sticky;
+  top: 0;
+  z-index: 1000;
+  margin-bottom: 10px;
+}
+
+#alf-top-row {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+}
+
+#alf-toggle-btn {
+  background: #00a2b3;
+  color: white;
+  border: none;
+  padding: 5px 10px;
+  border-radius: 4px;
+  cursor: pointer;
+  font-weight: bold;
+}
+
+#alf-toggle-btn:hover {
+  background: #008896;
+}
+
+#alf-fields-container {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+}
+
+.alf-field-checkbox {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+/* Log Lines */
+.alf-formatted-log {
+  display: flex;
+  flex-direction: column;
+  padding: 4px 8px;
+  font-family: Consolas, Courier, monospace;
+  font-size: 13px;
+  border-bottom: 1px solid rgba(255,255,255,0.05);
+}
+
+.alf-formatted-log:hover {
+  background-color: rgba(255,255,255,0.05);
+}
+
+.alf-main-line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 8px;
+  word-break: break-all;
+}
+
+/* Specific Field Styles */
+.alf-field-timestamp {
+  color: #888;
+  white-space: nowrap;
+}
+
+.alf-field-level {
+  font-weight: bold;
+  padding: 1px 4px;
+  border-radius: 3px;
+  text-transform: uppercase;
+  font-size: 11px;
+}
+
+.alf-level-info { background: #18be94; color: #fff; }
+.alf-level-warn { background: #f4c030; color: #000; }
+.alf-level-error { background: #e96d76; color: #fff; }
+.alf-level-debug { background: #6d7f8b; color: #fff; }
+.alf-level-fatal { background: #c04b4f; color: #fff; }
+.alf-level-default { background: #333; color: #fff; }
+
+.alf-field-message {
+  color: #e0e0e0;
+  flex-grow: 1;
+}
+
+.alf-field-generic {
+  color: #a0a0a0;
+}
+
+.alf-field-generic-key {
+  color: #00a2b3;
+}
+
+/* Expander for metadata */
+.alf-metadata-details {
+  margin-top: 4px;
+  margin-left: 20px;
+  font-size: 12px;
+}
+
+.alf-metadata-summary {
+  cursor: pointer;
+  color: #666;
+  user-select: none;
+}
+
+.alf-metadata-summary:hover {
+  color: #888;
+}
+
+.alf-metadata-content {
+  padding: 8px;
+  background: rgba(0,0,0,0.2);
+  border-radius: 4px;
+  margin-top: 4px;
+  color: #ccc;
+  white-space: pre-wrap;
+}
+
+/* Utility classes */
+.alf-hidden {
+  display: none !important;
+}
