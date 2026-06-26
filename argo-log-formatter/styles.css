@@ -1,5 +1,12 @@
 /* Argo Log Formatter - Styles */
 
+/* Fix ArgoCD's native horizontal scrolling issue */
+.noscroll {
+  width: auto !important;
+  margin-left: 0 !important;
+  margin-right: 0 !important;
+}
+
 /* Control Bar */
 #argo-log-formatter-controls {
   padding: 10px;
